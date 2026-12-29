@@ -1,0 +1,121 @@
+<section class="demo" aria-labelledby="demo-title">
+  <h2 id="demo-title">Same requests, two ways to route them</h2>
+  <p class="demo-lead">
+    Each bar is a request to an AI model, and a longer bar is a longer answer. Four copies of the model work through them. Watch what happens to the short requests stuck behind long ones.
+  </p>
+  <div class="racks">
+    {[
+      ["turns", "Take turns", "Send each request to the next copy, no matter how busy it is."],
+      ["short", "Shortest line", "Send each request to the copy with the fewest requests waiting."],
+    ].map(([id, name, how]) => (
+      <div class="rack">
+        <h3>{name}</h3>
+        <p>{how}</p>
+        <canvas data-rack={id} role="img" aria-label={`Animation of four request queues using the "${name}" rule`}></canvas>
+        <p class="wait">Average wait <strong data-wait={id}>0.0 s</strong></p>
+      </div>
+    ))}
+  </div>
+  <div class="demo-controls">
+    <button type="button" data-burst>Send 10 at once</button>
+    <button type="button" class="quiet" data-toggle>Pause</button>
+  </div>
+  <p class="demo-note">
+    A simplified simulation running in your browser. Here each copy answers one request at a time; real model servers work on many together, and real routers also look at things like cached prompts.
+  </p>
+</section>
+
+<script>
+  import { Rack, Traffic, takeTurns, shortestLine, LONG } from "./router-sim";
+
+  const root = document.querySelector<HTMLElement>(".demo")!;
+  const racks = [new Rack(takeTurns), new Rack(shortestLine)];
+  const traffic = new Traffic();
+  const canvases = ["turns", "short"].map((id) => root.querySelector<HTMLCanvasElement>(`[data-rack=${id}]`)!);
+  const waits = ["turns", "short"].map((id) => root.querySelector<HTMLElement>(`[data-wait=${id}]`)!);
+  const toggle = root.querySelector<HTMLButtonElement>("[data-toggle]")!;
+  const LANE = 34;
+  const GAP = 8;
+  const DT = 1 / 60;
+
+  const advance = (seconds: number) => {
+    for (let t = 0; t < seconds; t += DT) {
+      traffic.step(DT, racks);
+      racks.forEach((r) => r.step(DT));
+    }
+  };
+
+  function draw(glide: number) {
+    const css = getComputedStyle(root);
+    const [ink, long, track] = ["--ink-on-sun", "--tomato", "--track"].map((v) => css.getPropertyValue(v));
+    canvases.forEach((c, k) => {
+      const w = c.clientWidth;
+      const h = c.clientHeight;
+      const dpr = devicePixelRatio || 1;
+      if (c.width !== Math.round(w * dpr) || c.height !== Math.round(h * dpr)) {
+        c.width = Math.round(w * dpr);
+        c.height = Math.round(h * dpr);
+      }
+      const g = c.getContext("2d")!;
+      g.setTransform(dpr, 0, 0, dpr, 0, 0);
+      g.clearRect(0, 0, w, h);
+      const perSecond = w / 17;
+      racks[k].lanes.forEach((lane, i) => {
+        const y = i * (LANE + GAP);
+        g.fillStyle = track;
+        g.fillRect(0, y, w, LANE);
+        let x = 0;
+        for (const r of lane) {
+          if (Number.isNaN(r.x)) r.x = glide === 1 ? x : Math.max(x, w);
+          r.x = Math.max(x, r.x + (x - r.x) * glide);
+          const len = Math.max(2, r.left * perSecond - 3);
+          g.fillStyle = r.size > LONG ? long : ink;
+          g.fillRect(r.x, y + 5, len, LANE - 10);
+          x += r.left * perSecond;
+        }
+      });
+      waits[k].textContent = `${racks[k].averageWait.toFixed(1)} s`;
+    });
+  }
+
+  // Start with a minute of traffic behind it, so the numbers mean something right away.
+  advance(60);
+  draw(1);
+
+  let running = !matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let visible = true;
+  let frame = 0;
+  let last = 0;
+  const tick = (now: number) => {
+    const dt = Math.min(0.05, (now - last) / 1000 || 0);
+    last = now;
+    traffic.step(dt, racks);
+    racks.forEach((r) => r.step(dt));
+    draw(1 - Math.exp(-dt * 9));
+    frame = requestAnimationFrame(tick);
+  };
+  const sync = () => {
+    cancelAnimationFrame(frame);
+    toggle.textContent = running ? "Pause" : "Play";
+    if (running && visible) {
+      last = performance.now();
+      frame = requestAnimationFrame(tick);
+    }
+  };
+  toggle.addEventListener("click", () => {
+    running = !running;
+    sync();
+  });
+  root.querySelector("[data-burst]")!.addEventListener("click", () => {
+    for (let i = 0; i < 10; i++) {
+      const size = traffic.size();
+      racks.forEach((r) => r.add(size));
+    }
+    if (!running) draw(1);
+  });
+  new IntersectionObserver(([e]) => {
+    visible = e.isIntersecting;
+    sync();
+  }).observe(root);
+  addEventListener("resize", () => draw(1));
+</script>
