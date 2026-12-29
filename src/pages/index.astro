@@ -1,0 +1,38 @@
+---
+import Base from "../layouts/Base.astro";
+import ProjectList from "../ProjectList.astro";
+import RouterDemo from "../RouterDemo.astro";
+import { posts, day } from "../posts";
+const latest = (await posts()).slice(0, 3);
+---
+
+<Base>
+  <Fragment slot="band">
+    <h1 class="hero">I keep big systems running.</h1>
+    <p class="hero-lead">
+      I'm Houssin, an infrastructure engineer working on Kubernetes and reliability. Right now I'm learning how AI models get served, starting with a small question that matters a lot: which server should get the next request?
+    </p>
+    <RouterDemo />
+  </Fragment>
+
+  <section>
+    <h2>Projects</h2>
+    <ProjectList />
+  </section>
+
+  {latest.length > 0 && (
+    <section>
+      <h2>Writing</h2>
+      <ul class="rows">
+        {latest.map((p) => (
+          <li><h3><a href={`/writing/${p.id}/`}>{p.data.title}</a></h3><p>{p.data.summary}</p><p class="meta">{day(p.data.date)}</p></li>
+        ))}
+      </ul>
+    </section>
+  )}
+
+  <section class="reach">
+    <h2>Say hello</h2>
+    <p>I like talking about Kubernetes, model serving and anything that has to stay up. The best way to reach me is <a href="https://www.linkedin.com/in/houssinsaadeh/">LinkedIn</a>, and my code is on <a href="https://github.com/HoussinSa">GitHub</a>.</p>
+  </section>
+</Base>

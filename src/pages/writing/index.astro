@@ -1,0 +1,15 @@
+---
+import Base from "../../layouts/Base.astro";
+import { posts, day } from "../../posts";
+const all = await posts();
+---
+
+<Base title="Writing" description="Writing by Houssin Saadeh on infrastructure and LLM serving.">
+  <h1 slot="band">Writing</h1>
+  {all.length === 0 && <p>Nothing published yet.</p>}
+  <ul class="rows">
+    {all.map((p) => (
+      <li><h3><a href={`/writing/${p.id}/`}>{p.data.title}</a></h3><p>{p.data.summary}</p><p class="meta">{day(p.data.date)}</p></li>
+    ))}
+  </ul>
+</Base>

@@ -1,0 +1,54 @@
+---
+import "@fontsource-variable/schibsted-grotesk";
+import "@fontsource-variable/anybody/standard.css";
+import "../style.css";
+import { posts } from "../posts";
+
+interface Props {
+  title?: string;
+  description?: string;
+}
+const { title, description = "Houssin Saadeh is an infrastructure engineer working on Kubernetes and reliability." } = Astro.props;
+const full = title ? `${title} | Houssin Saadeh` : "Houssin Saadeh, infrastructure engineer";
+const nav = [
+  ["/projects/", "Projects"],
+  ...((await posts()).length ? [["/writing/", "Writing"]] : []),
+  ["/about/", "About"],
+];
+const path = Astro.url.pathname.replace(/\/?$/, "/");
+const canonical = new URL(path, Astro.site);
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="color-scheme" content="light dark" />
+    <title>{full}</title>
+    <meta name="description" content={description} />
+    <link rel="canonical" href={canonical} />
+    <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <meta property="og:title" content={full} />
+    <meta property="og:description" content={description} />
+    <meta property="og:url" content={canonical} />
+    <meta property="og:type" content="website" />
+  </head>
+  <body>
+    <a class="skip" href="#main">Skip to content</a>
+    <div class="sun">
+      <header class="wrap top">
+        <a class="name" href="/" aria-current={path === "/" ? "page" : undefined}>Houssin Saadeh</a>
+        <nav aria-label="Main">
+          {nav.map(([href, label]) => <a href={href} aria-current={path.startsWith(href) ? "page" : undefined}>{label}</a>)}
+        </nav>
+      </header>
+      <div class="wrap band"><slot name="band" /></div>
+    </div>
+    <main id="main" class="wrap"><slot /></main>
+    <footer class="wrap foot">
+      <a href="https://github.com/HoussinSa">GitHub</a>
+      <a href="https://www.linkedin.com/in/houssinsaadeh/">LinkedIn</a>
+    </footer>
+  </body>
+</html>

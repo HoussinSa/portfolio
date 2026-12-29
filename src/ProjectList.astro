@@ -1,0 +1,34 @@
+---
+import { projects } from "./projects";
+const free = [0, 1, 1, 2, 3, 1, 1, 2, 3, 3, 0, 1, 3, 3, 2, 1, 2, 3, 2, 0];
+---
+
+<ul class="projects">
+  {projects.map((p) => (
+    <li>
+      <div class="art" aria-hidden="true">
+        {p.art === "drone" && (
+          <svg viewBox="0 0 320 200">
+            <path class="ground" d="M0 200V150l60-34 52 24 70-58 64 44 74-30v104z" />
+            <path class="line" d="M204 52h40M244 52h40M214 52v-9M274 52v-9M196 43h36M256 43h36" />
+            <rect class="solid" x="229" y="46" width="30" height="17" rx="4" />
+            <path class="box" d="M182 44V26h18M288 26h18v18M306 62v18h-18M200 80h-18V62" />
+            <path class="box" d="M48 134v-18h18M102 116h18v18M120 162v18h-18M66 180H48v-18" />
+            <path class="line" d="M84 164v-13M84 153l-9 9M84 153l9 9M84 164l-7 12M84 164l7 12" />
+            <circle class="solid" cx="84" cy="140" r="7" />
+          </svg>
+        )}
+        {p.art === "grid" && (
+          <svg viewBox="0 0 320 200">
+            {free.map((n, i) => <rect class={`free f${n}`} x={26 + (i % 5) * 55} y={18 + Math.floor(i / 5) * 42} width="49" height="36" rx="3" />)}
+          </svg>
+        )}
+      </div>
+      <div>
+        <h3>{p.link ? <a href={p.link}>{p.name}</a> : p.name}</h3>
+        <p>{p.summary}</p>
+        <p class="meta">Built with {p.tools.join(", ")}</p>
+      </div>
+    </li>
+  ))}
+</ul>

@@ -1,26 +1,15 @@
 {
-  "name": "portfolio",
-  "version": "0.1.0",
+  "name": "houssinsaadeh.com",
+  "type": "module",
   "private": true,
   "scripts": {
-    "dev": "next dev",
-    "build": "next build",
-    "start": "next start",
-    "lint": "eslint"
+    "dev": "astro dev",
+    "build": "astro build",
+    "preview": "astro preview"
   },
   "dependencies": {
-    "next": "16.1.6",
-    "react": "19.2.3",
-    "react-dom": "19.2.3"
-  },
-  "devDependencies": {
-    "@tailwindcss/postcss": "^4",
-    "@types/node": "^20",
-    "@types/react": "^19",
-    "@types/react-dom": "^19",
-    "eslint": "^9",
-    "eslint-config-next": "16.1.6",
-    "tailwindcss": "^4",
-    "typescript": "^5"
+    "@fontsource-variable/anybody": "^6.0.1",
+    "@fontsource-variable/schibsted-grotesk": "^6.0.1",
+    "astro": "^7.5.4"
   }
 }
